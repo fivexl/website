@@ -11,8 +11,11 @@ links:
   - { icon: linkedin, url: 'https://www.linkedin.com/in/aicloudengineer' }
   - { icon: website, url: 'https://skool.com/cloud' }
 certifications:
-  - 'SolArchitect.png'
+  - 'ClaudeArchitect.png'
+  - 'AIBusinessStrategist.png'
   - 'SolArchitectPro.png'
+  - 'SolArchitect.png'
+  - 'CloudEconomics.png'
   - 'fivexl.png'
 panel_image: 'Fernando_specialist.png'
 author_headshot: 'Fernando.png'
@@ -24,8 +27,11 @@ AWS Solutions Architect with a focus on serverless architecture, multi-account e
 Serverless · Cloud Security · Multi-Account Management & AWS Organizations · Infrastructure as Code (Terraform, CloudFormation) · Event-Driven Architecture
 
 ### Certifications
+* Claude Certified Architect – Foundations
+* AWS Certified AI Business Strategist
 * AWS Certified Solutions Architect – Professional
 * AWS Certified Solutions Architect – Associate
+* AWS Partner: Cloud Economics Essentials (training badge)
 
 ### Public Speaking
 - AWS Innovate Data & AI/ML Edition (2023) – Selected speaker during tenure as AWS Solutions Architect
