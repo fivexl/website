@@ -126,6 +126,28 @@ export async function assertListEntry(env, list, recordId, entryValues) {
   });
 }
 
+// Add the person to an Attio list (by slug) and fill the list's own columns with `entryValues`, keeping
+// only values that are set. Never throws: list membership is extra, so errors are only logged. If Attio
+// refuses the values (say a column hasn't been created in the list yet, or a select option is missing),
+// the person is still added, without them. A repeat sign-up updates the columns to the latest values;
+// the list's own "Created at" keeps when they were first added.
+export async function addToList(env, list, recordId, entryValues) {
+  if (!list) return;
+  const values = Object.fromEntries(Object.entries(entryValues || {}).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+  try {
+    await assertListEntry(env, list, recordId, values);
+    return;
+  } catch (err) {
+    console.error(`Attio: couldn't add to list "${list}"${Object.keys(values).length ? " with its columns, trying without" : ""}`, err && (err.ref || err.stack));
+    if (!Object.keys(values).length) return;
+  }
+  try {
+    await assertListEntry(env, list, recordId, {});
+  } catch (err) {
+    console.error(`Attio: couldn't add to list "${list}"`, err && (err.ref || err.stack));
+  }
+}
+
 // Make sure `title` (e.g. a webinar or guide name) is an option of the multi-select, so it can be added to
 // the person. Creating options needs the Attio key to have Object Configuration set to read-write.
 async function ensureOption(env, attribute, title) {

@@ -7,6 +7,8 @@
 // 3. finds or creates the person in Attio and sets the source's attributes on them, e.g.
 //    Newsletter subscribed (checkbox) and Newsletter subscribed at (date of this sign-up).
 //    Attio is for sales. If Attio fails, the sign-up still counts: the error is only logged.
+// 4. adds the person to the source's Attio list (newsletter: ATTIO_NEWSLETTER_LIST). The list has no
+//    columns of its own: the subscription date is on the person.
 //
 // Secrets (dashboard > Runtime variables and secrets, type Secret):
 //   BREVO_API_KEY         Brevo API key with Contacts read/write.
@@ -14,16 +16,18 @@
 //   TURNSTILE_SECRET_KEY  The same Turnstile secret as the contact form.
 // Variables (wrangler.toml [vars]):
 //   BREVO_NEWSLETTER_LIST ID of the Brevo newsletter list (Contacts > Lists, e.g. 2).
+//   ATTIO_NEWSLETTER_LIST Slug of the Attio newsletter list ("newsletter"). Empty: no list.
 
-import { EMAIL_PATTERN, json, verifyTurnstile, attio, brevoSubscribe, findOrCreatePerson } from "./form_api.js";
+import { EMAIL_PATTERN, json, verifyTurnstile, attio, brevoSubscribe, findOrCreatePerson, addToList } from "./form_api.js";
 
 // One entry per kind of sign-up. `list` is the Brevo list ID; `attio(today)` gives the values set on
-// the person in Attio (People > Attributes; the slugs must match).
+// the person in Attio (People > Attributes; the slugs must match); `attioList` is the Attio list slug.
 function sources(env) {
   return {
     newsletter: {
       list: Number(env.BREVO_NEWSLETTER_LIST),
       attio: (today) => ({ newsletter_subscribed: true, newsletter_subscribed_at: today }),
+      attioList: env.ATTIO_NEWSLETTER_LIST,
     },
   };
 }
@@ -65,6 +69,7 @@ async function handleSubscribe(request, env) {
       // The date is the latest sign-up through our form (YYYY-MM-DD, UTC).
       const today = new Date().toISOString().slice(0, 10);
       await attio(env, "attributes", "PATCH", `/objects/people/records/${recordId}`, { data: { values: source.attio(today) } });
+      await addToList(env, source.attioList, recordId, {});
     } catch (err) {
       console.error("Subscribe: Attio failed, Brevo succeeded", err && (err.ref || err.stack));
     }

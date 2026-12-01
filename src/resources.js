@@ -11,11 +11,13 @@
 //    (guide_name, or the title), so a new guide needs no code changes. This step has its own Turnstile
 //    token (the form's first one goes to Brevo); if that check or Attio fails, the download still works
 //    and the error is logged.
+//    The person is also added to the Attio list ATTIO_RESOURCES_LIST ("downloaded_resources"), once; the list
+//    has no columns of its own: which guides they downloaded is on the person (Guide downloads).
 //
 // Secrets (Runtime variables and secrets): DOWNLOAD_SIGNING_KEY, a random string that signs the links;
 // ATTIO_API_KEY and TURNSTILE_SECRET_KEY, the same as the other forms.
 
-import { EMAIL_PATTERN, json, verifyTurnstile, attio, findOrCreatePersonRecord, addNote, addToMultiselect } from "./form_api.js";
+import { EMAIL_PATTERN, json, verifyTurnstile, attio, findOrCreatePersonRecord, addNote, addToMultiselect, addToList } from "./form_api.js";
 
 const LINK_TTL_SECONDS = 300;
 const GUIDES_ATTRIBUTE = "guide_downloads";
@@ -69,6 +71,7 @@ async function saveDownloadToAttio(request, env, form, email, key) {
     const last = field(form, "LASTNAME");
     const fullName = [first, last].filter(Boolean).join(" ");
     const person = await findOrCreatePersonRecord(env, email.toLowerCase(), fullName, fullName ? { first, last } : undefined);
+    await addToList(env, env.ATTIO_RESOURCES_LIST, person.id, {});
     const values = await addToMultiselect(env, person, GUIDES_ATTRIBUTE, guide.name);
     if (Object.keys(values).length) {
       await attio(env, "attributes", "PATCH", `/objects/people/records/${person.id}`, { data: { values } });
