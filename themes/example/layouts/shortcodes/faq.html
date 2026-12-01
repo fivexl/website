@@ -1,0 +1,14 @@
+{{- /* Collapsible questions and answers from the page's `faq` front matter (a list of { q, a }).
+     The same list becomes FAQPage structured data in partials/structured_data.html,
+     so the page and the search data always match. The answers stay in the HTML when
+     collapsed, so search engines still read them. */ -}}
+{{- with .Page.Params.faq }}
+<div class="faq">
+{{- range . }}
+<details class="faq-Item">
+<summary class="faq-Question">{{ .q }}</summary>
+<div class="faq-Answer">{{ $.Page.RenderString (dict "display" "block") .a }}</div>
+</details>
+{{- end }}
+</div>
+{{- end }}

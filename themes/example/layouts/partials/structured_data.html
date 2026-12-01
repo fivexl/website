@@ -1,0 +1,35 @@
+{{- /* Structured data (JSON-LD) for search engines and AI answer engines.
+     baseURL is "/", so absolute URLs are built from https://fivexl.io (as for og:image in head.html). */ -}}
+{{- $site := "https://fivexl.io" }}
+
+{{- /* Blog posts: BlogPosting with author, dates and image. */ -}}
+{{- if and .IsPage (eq .Section "blog") }}
+{{- $post := dict
+  "@context" "https://schema.org"
+  "@type" "BlogPosting"
+  "headline" .Title
+  "description" (.Description | default .Summary | plainify)
+  "datePublished" (.Date.Format "2006-01-02")
+  "dateModified" (.Lastmod.Format "2006-01-02")
+  "mainEntityOfPage" (print $site .RelPermalink)
+  "publisher" (dict "@type" "Organization" "name" "FivexL" "url" (print $site "/"))
+}}
+{{- with .Params.author }}
+{{- $author := dict "@type" "Person" "name" . }}
+{{- with $.Params.author_link }}{{ $author = merge $author (dict "url" .) }}{{ end }}
+{{- $post = merge $post (dict "author" $author) }}
+{{- end }}
+{{- with .Params.panel_image }}{{ with $.Resources.GetMatch . }}
+{{- $post = merge $post (dict "image" (print $site .RelPermalink)) }}
+{{- end }}{{ end }}
+<script type="application/ld+json">{{ $post | jsonify | safeJS }}</script>
+{{- end }}
+
+{{- /* Pages with a `faq` list in front matter (shown by the faq shortcode): FAQPage. */ -}}
+{{- with .Params.faq }}
+{{- $items := slice }}
+{{- range . }}
+{{- $items = $items | append (dict "@type" "Question" "name" .q "acceptedAnswer" (dict "@type" "Answer" "text" (.a | markdownify | plainify))) }}
+{{- end }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "FAQPage" "mainEntity" $items | jsonify | safeJS }}</script>
+{{- end }}

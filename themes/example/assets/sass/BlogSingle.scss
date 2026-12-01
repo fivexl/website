@@ -72,6 +72,78 @@
     color: $textPrimary;
   }
 
+  // A call-to-action box inside a post (the callout_cta shortcode): keep the button
+  // text white and use less space than on full-width pages.
+  .ccta {
+    padding: 2rem;
+    margin-block: 2rem;
+    margin-inline: 0;
+    border-radius: 0.75rem;
+    background: #f0f9ff;
+    text-align: left;
+  }
+
+  .ccta-Heading {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-inline: 0;
+    text-align: left;
+    font-size: clamp(1.5rem, 2.5vw, 2.125rem);
+  }
+
+  a.ButtonCTA {
+    color: #fff;
+    margin-bottom: 0;
+    margin-inline: 0;
+  }
+
+  // Collapsible FAQ (the faq shortcode): one row per question, click to open the answer.
+  .faq {
+    border-top: 1px solid #e3e8ee;
+    margin-block: 1rem 2rem;
+  }
+
+  .faq-Item {
+    border-bottom: 1px solid #e3e8ee;
+  }
+
+  .faq-Question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: $textPrimary;
+
+    &::-webkit-details-marker { display: none; }
+
+    // Plus sign that turns into a minus when the answer is open.
+    &::after {
+      content: "+";
+      flex-shrink: 0;
+      font-size: 1.75rem;
+      font-weight: 400;
+      line-height: 1;
+      color: #18AEF0;
+    }
+  }
+
+  .faq-Item[open] > .faq-Question::after {
+    content: "\2212";
+  }
+
+  // Answers use the same paragraph style as the rest of the post (the p rule above).
+  .faq-Answer {
+    padding-bottom: 1.25rem;
+
+    p:first-child { margin-top: 0; }
+  }
+
   ol, ul {
     display: flex;
     flex-direction: column;
@@ -176,6 +248,43 @@
   @media (min-width: 768px) {
     h1, h2, h3, h4, h5, h6, p, ol, ol li, ul, ul li {
       margin-inline: initial;
+    }
+  }
+
+  // Diagrams (the diagram shortcode). On phones they keep a readable size and scroll
+  // sideways instead of shrinking until the labels are too small to read.
+  .bls-Diagram {
+    margin: 2rem 0;
+
+    &_Scroll {
+      display: block;
+      overflow-x: auto;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      max-width: 800px;
+      height: auto;
+    }
+
+    &_Hint {
+      display: none;
+      margin-top: 0.5rem;
+      font-size: 0.8125rem;
+      color: #8a97a3;
+    }
+
+    @media (max-width: 639px) {
+      img { min-width: 560px; }
+      &_Hint { display: block; }
+    }
+  }
+
+  // On phones, paragraphs and headings have a 1rem side margin; keep these blocks in line with them.
+  @media (max-width: 767px) {
+    .faq, .ccta, .bls-Diagram {
+      margin-inline: 1rem;
     }
   }
 }

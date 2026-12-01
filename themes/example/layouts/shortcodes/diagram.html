@@ -1,0 +1,10 @@
+{{- /* A diagram in a blog post: up to 800px wide. On phones it keeps a readable size and
+     scrolls sideways, and tapping it opens the full-size image. */ -}}
+{{- $src := .Get "src" -}}
+{{- $img := .Page.Resources.GetMatch $src -}}
+<figure class="bls-Diagram">
+  <a class="bls-Diagram_Scroll" href="{{ with $img }}{{ .RelPermalink }}{{ else }}{{ $src }}{{ end }}" target="_blank" rel="noopener">
+    <img src="{{ with $img }}{{ .RelPermalink }}{{ else }}{{ $src }}{{ end }}" alt="{{ .Get "alt" }}"{{ with $img }} width="{{ .Width }}" height="{{ .Height }}"{{ end }} loading="lazy">
+  </a>
+  <figcaption class="bls-Diagram_Hint">Scroll sideways or tap to enlarge</figcaption>
+</figure>
