@@ -26,6 +26,13 @@ BREVO_NEWSLETTER_LIST = "2"
 # Webinar registrations and recording requests -> Brevo and Attio (see src/webinar.js).
 # ID of the shared Brevo webinar list. Empty: webinar contacts only go to Brevo through the newsletter box.
 BREVO_WEBINAR_LIST = "15"
+# Slugs of the Attio lists sign-ups are added to (Attio > the list > settings). Empty: no list.
+# Webinar registrations and recording requests (src/webinar.js).
+ATTIO_WEBINAR_LIST = "webinar_leads"
+# Newsletter sign-ups, from the newsletter form and the webinar form's newsletter box.
+ATTIO_NEWSLETTER_LIST = "newsletter_4"
+# Guide downloads (src/resources.js).
+ATTIO_RESOURCES_LIST = "downloaded_resources_2"
 
 # Workers Logs: keeps console output (e.g. Attio errors from the contact form) and shows it under
 # Workers & Pages > website > Logs. Invocation logs (one entry per request, with the visitor's IP,

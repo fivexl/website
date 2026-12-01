@@ -17,17 +17,25 @@
 //      Webinar date (date)               registration: the date of the latest webinar they registered for,
 //      Webinar recordings (multi-select) recording: this webinar is added to the recordings they asked for,
 //      Newsletter subscribed / Newsletter subscribed at, if they ticked the newsletter box,
-// 5. adds a note with the date, page, UTM tags and newsletter choice.
-// Failures in steps 3-5 are only logged: a registration is already in Brevo, and a recording request still
+// 5. adds the person to the Attio list ATTIO_WEBINAR_LIST ("webinar_leads"), registrations and recording
+//    requests alike, with the list's columns (latest values on a repeat sign-up):
+//      Lead type (select: "Registration" or "Recording"), UTM source / UTM medium / UTM campaign / UTM content (text; only when the
+//      link had them, so a link without them doesn't clear earlier ones),
+//    and, if they ticked the newsletter box and Brevo subscribed them, to ATTIO_NEWSLETTER_LIST ("newsletter")
+//    (no columns of its own).
+//    The webinar names and dates are on the person (step 4); the list views can show them as columns,
+// 6. adds a note with the date, page, UTM tags and newsletter choice.
+// Failures in steps 3-6 are only logged: a registration is already in Brevo, and a recording request still
 // gets its link.
 //
 // Attio (People > Attributes): webinar_name and webinar_recordings (multi-select), webinar_date (date).
 // The Worker adds each webinar as an option of those multi-selects the first time it is needed; that needs
 // the Attio key to have Object Configuration set to read-write. Without it, add the options in Attio by hand.
-// Secrets: ATTIO_API_KEY, TURNSTILE_SECRET_KEY, BREVO_API_KEY. Variables: BREVO_NEWSLETTER_LIST, BREVO_WEBINAR_LIST.
+// Secrets: ATTIO_API_KEY, TURNSTILE_SECRET_KEY, BREVO_API_KEY. Variables: BREVO_NEWSLETTER_LIST, BREVO_WEBINAR_LIST,
+// ATTIO_WEBINAR_LIST, ATTIO_NEWSLETTER_LIST.
 // Brevo (Contacts > Settings > attributes, type Text): WEBINAR_NAME, WEBINAR_RECORDING; WEBINAR_DATE (Date).
 
-import { EMAIL_PATTERN, json, verifyTurnstile, attio, brevoUpsert, findOrCreatePersonRecord, addNote, addToMultiselect } from "./form_api.js";
+import { EMAIL_PATTERN, json, verifyTurnstile, attio, brevoUpsert, findOrCreatePersonRecord, addNote, addToMultiselect, addToList } from "./form_api.js";
 
 const NAME_ATTRIBUTE = "webinar_name";
 const DATE_ATTRIBUTE = "webinar_date";
@@ -115,6 +123,17 @@ async function handleWebinar(request, env) {
   try {
     const fullName = [first, last].filter(Boolean).join(" ");
     const person = await findOrCreatePersonRecord(env, email, fullName, fullName ? { first, last } : undefined);
+    const utm = UTM_FIELDS.map((name) => [name, field(form, name)]).filter(([, value]) => value);
+
+    // The lists only log their errors (see addToList), so they never block the rest.
+    await Promise.all([
+      addToList(env, env.ATTIO_WEBINAR_LIST, person.id, {
+        lead_type: recording ? "Recording" : "Registration",
+        ...Object.fromEntries(utm),
+      }),
+      subscribed && addToList(env, env.ATTIO_NEWSLETTER_LIST, person.id, {}),
+    ]);
+
     const values = {};
 
     if (recording) {
@@ -132,7 +151,6 @@ async function handleWebinar(request, env) {
       await attio(env, "attributes", "PATCH", `/objects/people/records/${person.id}`, { data: { values } });
     }
 
-    const utm = UTM_FIELDS.map((name) => [name, field(form, name)]).filter(([, value]) => value);
     const lines = [
       `Webinar: ${webinar.name}${webinar.date ? ` (${webinar.date})` : ""}`,
       `${recording ? "Recording requested" : "Registered"}: ${now.toISOString().slice(0, 16).replace("T", " ")} UTC`,

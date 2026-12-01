@@ -23,7 +23,7 @@ about_company:
   logo: 'contlogo.png'
   heading: 'About Continue'
   text: |
-    [Continue](https://www.continue.dev/) is AI-startup founded in 2023 in San Francisco. Continue enables developers to create, share, and use custom AI code assistants. The product is designed to integrate directly into developers' existing environments, making AI-enhanced development more accessible and flexible. Continue has gained over 26,000 [GitHub stars](https://github.com/continuedev/continue) and built an active community of more than 12,000 developers on Discord. Backed by Y Combinator and Heavybit, the startup recently launched version 1.0 of its product and raised $5 million to accelerate its growth.
+    [Continue](https://www.continue.dev/) is AI-startup founded in 2023 in San Francisco. Continue enables developers to create, share, and use custom AI code assistants. The product is designed to integrate directly into developers' existing environments, making AI-enhanced development more accessible and flexible. Continue has gained over 26,000 [GitHub stars](https://github.com/continuedev/continue) and built an active community of more than 12,000 developers on Discord. Backed by Y Combinator and Heavybit, the startup recently launched version 1.0 of its product and raised $5 million to accelerate its growth. In 2026, Continue was acquired by Cursor. In August 2026, SpaceX completed its acquisition of Cursor, which became part of SpaceXAI.
 double_panel:
   layout: 'case-studies'
   heading: "CASE STUDIES"
