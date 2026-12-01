@@ -7,7 +7,7 @@ description: "A step-by-step guide to running an AI agent proof of concept next 
 summary: "A step-by-step guide to running an AI agent proof of concept next to your product with Amazon Bedrock AgentCore: an isolated runtime, your existing APIs through Gateway, built-in memory and sandboxed code."
 author: Vladimir Samoylov
 author_link: https://fivexl.io/specialist/vladimir-samoylov/
-panel_image: panel.png
+panel_image: Vova_article.png
 category: AI
 tags: ['AWS', 'Amazon Bedrock', 'AgentCore', 'AI Agents', 'Proof of Concept']
 faq:
