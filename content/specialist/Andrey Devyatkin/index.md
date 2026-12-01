@@ -13,6 +13,7 @@ links:
   - { icon: linkedin, url: 'https://www.linkedin.com/in/andreydevyatkin/' }
   - { icon: website, url: 'https://andreydevyatkin.com/' }
 certifications:
+  - 'ClaudeDeveloper.png'
   - 'Security.png'
   - 'Terraform-Badge.png'
   - 'SolArchitect.png'
@@ -31,6 +32,7 @@ Principal AWS Solutions Engineer with a focus on building secure, scale-ready, a
 AWS · Infrastructure as code · CI/CD
 
 ### Certifications
+* Claude Certified Developer – Foundations
 * AWS Certified Solutions Architect Associate
 * AWS Certified Developer Associate
 * AWS Certified SysOps Associate
