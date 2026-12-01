@@ -10,6 +10,7 @@ links:
   - { icon: telegram, url: 'https://t.me/haru_eaa/' }
   - { icon: github, url: 'https://github.com/haru-mamburu' } 
 certifications:
+  - 'ClaudeArchitect.png'
   - 'cert-data-analytics-specialty.png'
   - 'cert-solutions-architect-associate.png'
   - 'fivexl.png'
@@ -28,6 +29,7 @@ Alexey provides ongoing technical guidance and infrastructure support for [Kuvio
 Taking proactive steps beyond the initial scope of support, he created an approach to optimize cloud storage. Through a series of experiments involving file merging and partitioning, Alexey engineered a solution that cut S3 bucket costs by 96%. 
 
 ### Certifications
+- Claude Certified Architect – Foundations;
 - AWS Certified Data Analytics - Specialty;
 - AWS Certified Solutions Architect;
 - AWS Partner: Accreditation (Technical);

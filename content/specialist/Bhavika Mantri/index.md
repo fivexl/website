@@ -9,6 +9,7 @@ information:
 links:
   - { icon: linkedin, url: 'https://www.linkedin.com/in/bhavikamantri/' }
 certifications:
+  - 'ClaudeArchitect.png'
   - 'SolArchitectPro.png'
   - 'Security.png'
   - 'cert-solutions-architect-associate.png'
@@ -36,6 +37,7 @@ Built the elevator command-line tool for FivexL's open-source SSO Elevator, rele
 - Mapping cloud controls to compliance frameworks (SOC 2, HIPAA, PCI DSS, SOX)
 
 ### Certifications
+- Claude Certified Architect – Foundations
 - AWS Certified Solutions Architect – Professional
 - AWS Certified Security – Specialty
 - AWS Certified Solutions Architect – Associate

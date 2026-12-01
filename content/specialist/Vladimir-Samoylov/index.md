@@ -13,6 +13,7 @@ links:
   - { icon: telegram, url: 'https://t.me/cageyv/' }
   - { icon: website, url: 'https://cageyv.dev/' }
 certifications:
+  - 'ClaudeArchitect.png'
   - 'architect.png'
   - 'cloud-practitioner.png'
   - 'seal-csm.png'
@@ -32,6 +33,7 @@ AWS · DevOps · Terraform
 infrastructure on the AWS cloud in the [US healthcare and educational sector](https://fivexl.io/blog/ovrture-case-study/). 
 * a project on migrating and developing secure infrastructure ready for the business growth for a [Norwegian cryptocurrency company](https://fivexl.io/blog/firi-case-study/). 
 ### Certifications
+* Claude Certified Architect – Foundations
 * AWS Certified Solutions Architect
 * AWS Technical Professional
 * AWS Cloud Economics
