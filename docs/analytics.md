@@ -72,12 +72,12 @@ When adding tags in GTM, don't add form-submission triggers that read field valu
 
 ## Existing implementations checked (2 December 2026)
 
-Nothing sent data to `G-55723FLKQ9` before this change:
-
 - **Code**: no occurrence of `G-55723FLKQ9`, `gtag`, `googletagmanager.com` or Google Analytics in the repository or its git history.
 - **Server side**: the Cloudflare Worker (`src/`) has no Google Analytics Measurement Protocol calls.
-- **Live site**: fivexl.io only loads Cloudflare Web Analytics (`cloudflareinsights.com/beacon.min.js`); no Google tags, no Cloudflare Zaraz.
-- Not checkable from the code: whether another website or tool uses the same GA4 property. Check GA4 Admin → Data streams.
+- **Cloudflare Zaraz** (configured in the Cloudflare dashboard, so not visible in the code): it had three tools firing on every page view without consent: **Google Analytics 4** (the source of the existing `G-55723FLKQ9` data, which showed only the `/webinars/` page from November 2026), **HubSpot** (no longer used; FivexL moved to Attio) and **LinkedIn Insight**. All three were switched off on 2 December 2026. Don't turn the Zaraz GA4 tool back on: GA4 now runs through GTM, and both together would count every page view twice and bypass consent.
+- **Live site**: fivexl.io also loads Cloudflare Web Analytics (`cloudflareinsights.com/beacon.min.js`), which is cookieless and stays as it is.
+
+If LinkedIn Insight is needed later (for LinkedIn ad conversions or retargeting), add it in GTM behind a separate **Marketing** consent choice in the banner, and list LinkedIn in the Privacy Policy.
 
 ## Testing
 
