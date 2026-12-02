@@ -27,10 +27,13 @@ Every page uses the global layout `themes/example/layouts/_default/baseof.html`,
    - If the visitor accepted before (stored in `localStorage` under `fivexl-consent`, valid for 12 months), it sends a consent update (`analytics_storage: granted`) and loads GTM with the official GTM snippet.
    - A guard (`window.__fivexlGtmLoaded`) makes sure GTM is initialised only once per page, even if the visitor clicks Accept again.
    - The small `gtag()` helper only pushes consent commands to the `dataLayer`, as Google documents for Consent Mode with GTM. It does not load `gtag.js`.
-2. **At the end of `<body>`** (`partials/analytics/consent_banner.html`): the cookie banner, with **Accept** and **Reject** buttons that look the same. It shows on the production hostnames until the visitor chooses.
+2. **At the end of `<body>`** (`partials/analytics/consent_banner.html`), shown on the production hostnames only:
+   - **First visit**: a small card in the bottom-right corner with **Accept all** and **Reject all** (they look the same) and **Show details**. It stays until the visitor chooses.
+   - **Show details**: a centred window with the cookie categories the site uses, **Strictly necessary** (always on) and **Analytics** (a switch), each with a list of its cookies, and **Accept all**, **Reject all** and **Save and close**. Closing it without choosing brings the corner card back.
+   - Only categories with real cookies are listed. Add a category (for example Marketing for LinkedIn Insight) only when a tool in it is added.
    - Accept: saves the choice, sends `analytics_storage: granted`, loads GTM.
    - Reject: saves the choice, sends `analytics_storage: denied`, does not load GTM.
-3. **Footer** (`layouts/partials/footer.html`): a **Cookie settings** link opens the banner again. Withdrawing consent there deletes the `_ga` and `_ga_*` cookies, and GTM no longer loads on the next pages.
+3. **Footer** (`layouts/partials/footer.html`): a **Cookie settings** link opens the settings window. Withdrawing consent there deletes the `_ga` and `_ga_*` cookies, and GTM no longer loads on the next pages.
 
 ### Why there is no `<noscript>` GTM snippet
 

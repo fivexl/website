@@ -1,30 +1,126 @@
-{{- /* Cookie consent banner for Google Analytics (docs/analytics.md). Shown on the production
-     hostnames until the visitor chooses; "Cookie settings" in the footer opens it again. */ -}}
+{{- /* Cookie consent for Google Analytics (docs/analytics.md).
+     - First visit: a small card in the bottom-right corner (Accept all / Reject all / Show details).
+     - Show details, or Cookie settings in the footer: a centred window with the cookie categories,
+       a switch per category and the cookies in each.
+     Only the categories the site actually uses are listed. Shown on the production hostnames only. */ -}}
 {{- if site.Params.analytics.gtm_id -}}
-<div class="cns" id="cookie-consent" role="dialog" aria-labelledby="cookie-consent-title" hidden>
-  <p class="cns-Title" id="cookie-consent-title">Cookies and analytics</p>
-  <p class="cns-Text">We'd like to use Google Analytics to see how visitors use our site. It only runs if you accept, and never receives your name, email or what you type into our forms. You can change this later in Cookie settings. <a href="/privacy-policy/#analytics-and-cookies">Privacy Policy</a></p>
+<div class="cns" id="cookie-consent" role="region" aria-labelledby="cookie-consent-title" hidden>
+  <p class="cns-Title" id="cookie-consent-title">This website uses cookies</p>
+  <p class="cns-Text">We use analytics cookies only if you accept. <a href="/privacy-policy/#analytics-and-cookies">Read more</a></p>
   <div class="cns-Buttons">
-    <button type="button" class="cns-Button" data-consent="granted">Accept</button>
-    <button type="button" class="cns-Button" data-consent="denied">Reject</button>
+    <button type="button" class="cns-Button" data-consent="granted">Accept all</button>
+    <button type="button" class="cns-Button" data-consent="denied">Reject all</button>
+  </div>
+  <button type="button" class="cns-Details" data-consent-details><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Show details</button>
+</div>
+
+<div class="cnsd" id="cookie-settings" hidden>
+  <div class="cnsd-Dialog" role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title">
+    <div class="cnsd-Header">
+      <p class="cnsd-Title" id="cookie-settings-title">Cookie settings</p>
+      <button type="button" class="cnsd-Close" data-consent-close aria-label="Close">&times;</button>
+    </div>
+    <div class="cnsd-Body">
+      <p class="cnsd-Intro">Choose which cookies we may use. <a href="/privacy-policy/#analytics-and-cookies">Read more</a></p>
+
+      <section class="cnsd-Category">
+        <div class="cnsd-CategoryHeader">
+          <p class="cnsd-CategoryTitle">Strictly necessary</p>
+          <label class="cnsd-Switch">
+            <input type="checkbox" checked disabled aria-label="Strictly necessary cookies are always on">
+            <span class="cnsd-SwitchTrack" aria-hidden="true"></span>
+          </label>
+        </div>
+        <p class="cnsd-CategoryText">Needed for the site to work. Always on.</p>
+        <details class="cnsd-Cookies">
+          <summary>Show cookies</summary>
+          <table>
+            <thead><tr><th>Name</th><th>Provider</th><th>Purpose</th><th>Duration</th></tr></thead>
+            <tbody>
+              <tr><td>fivexl-consent</td><td>FivexL (local storage)</td><td>Remembers your cookie choice</td><td>12 months</td></tr>
+              <tr><td>banner-dismissed-until</td><td>FivexL (local storage)</td><td>Keeps the top banner closed after you close it</td><td>1 hour</td></tr>
+              <tr><td>Turnstile</td><td>Cloudflare</td><td>Spam check that runs when you use one of our forms</td><td>&ndash;</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="cnsd-Category">
+        <div class="cnsd-CategoryHeader">
+          <p class="cnsd-CategoryTitle">Analytics</p>
+          <label class="cnsd-Switch">
+            <input type="checkbox" data-consent-analytics aria-label="Allow analytics cookies">
+            <span class="cnsd-SwitchTrack" aria-hidden="true"></span>
+          </label>
+        </div>
+        <p class="cnsd-CategoryText">Helps us see how visitors use our site.</p>
+        <details class="cnsd-Cookies">
+          <summary>Show cookies</summary>
+          <table>
+            <thead><tr><th>Name</th><th>Provider</th><th>Purpose</th><th>Duration</th></tr></thead>
+            <tbody>
+              <tr><td>_ga</td><td>Google</td><td>Tells visits apart</td><td>Up to 2 years</td></tr>
+              <tr><td>_ga_&lt;ID&gt;</td><td>Google</td><td>Keeps the state of a visit</td><td>Up to 2 years</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+    </div>
+    <div class="cnsd-Footer">
+      <button type="button" class="cnsd-Button" data-consent="granted">Accept all</button>
+      <button type="button" class="cnsd-Button" data-consent="denied">Reject all</button>
+      <button type="button" class="cnsd-Button cnsd-Button_Save" data-consent-save>Save and close</button>
+    </div>
   </div>
 </div>
+
 <script>
 (function () {
-  var c = window.fivexlConsent, banner = document.getElementById('cookie-consent');
-  if (!c || !c.enabled || !banner) return;
-  function show() { banner.hidden = false; }
-  banner.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-consent]');
-    if (!b) return;
-    c.set(b.getAttribute('data-consent') === 'granted');
-    banner.hidden = true;
+  var c = window.fivexlConsent;
+  var card = document.getElementById('cookie-consent');
+  var modal = document.getElementById('cookie-settings');
+  if (!c || !c.enabled || !card || !modal) return;
+  var analytics = modal.querySelector('[data-consent-analytics]');
+  var lastFocus = null;
+
+  function openSettings() {
+    lastFocus = document.activeElement;
+    analytics.checked = c.choice() === 'granted';
+    card.hidden = true;
+    modal.hidden = false;
+    document.documentElement.classList.add('cnsd-Open');
+    modal.querySelector('[data-consent-close]').focus();
+  }
+  function closeSettings() {
+    modal.hidden = true;
+    document.documentElement.classList.remove('cnsd-Open');
+    // No choice yet: bring the corner card back, so the visitor can still choose.
+    if (c.choice() === null) card.hidden = false;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function choose(granted) {
+    c.set(granted);
+    card.hidden = true;
+    modal.hidden = true;
+    document.documentElement.classList.remove('cnsd-Open');
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var b = t.closest('[data-consent]');
+    if (b && (card.contains(b) || modal.contains(b))) { choose(b.getAttribute('data-consent') === 'granted'); return; }
+    if (t.closest('[data-consent-save]')) { choose(analytics.checked); return; }
+    if (t.closest('[data-consent-details]')) { openSettings(); return; }
+    if (t.closest('[data-consent-close]') || t === modal) { closeSettings(); return; }
+    var link = t.closest('[data-cookie-settings]');
+    if (link) { e.preventDefault(); openSettings(); }
   });
-  document.querySelectorAll('[data-cookie-settings]').forEach(function (link) {
-    link.hidden = false;
-    link.addEventListener('click', function (e) { e.preventDefault(); show(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeSettings();
   });
-  if (c.choice() === null) show();
+
+  document.querySelectorAll('[data-cookie-settings]').forEach(function (link) { link.hidden = false; });
+  if (c.choice() === null) card.hidden = false;
 })();
 </script>
 {{- end -}}
