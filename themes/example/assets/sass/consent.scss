@@ -1,57 +1,284 @@
-// Cookie consent banner and footer link (partials/analytics/, docs/analytics.md).
+// Cookie consent: corner card, settings window and footer link (partials/analytics/, docs/analytics.md).
+
+// Corner card (first visit): dark and compact, so it doesn't compete with the page.
 .cns {
   position: fixed;
   z-index: 1000;
-  left: 1rem;
   right: 1rem;
   bottom: 1rem;
-  max-width: 26rem;
-  padding: 1.25rem 1.5rem;
-  background: #fff;
-  border: 1px solid #e3e8ee;
+  left: 1rem;
+  max-width: 21rem;
+  margin-left: auto;
+  padding: 1.25rem;
+  background: #1f2329;
   border-radius: 0.75rem;
-  box-shadow: 0 14px 40px rgba(17, 26, 34, 0.18);
-  font-family: inherit;
-  color: #111;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  color: #fff;
 
   &[hidden] { display: none; }
 
   &-Title {
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.375rem;
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   &-Text {
     margin: 0;
     font-size: 0.875rem;
     line-height: 1.5;
+    color: #e6e9ed;
 
-    a { color: inherit; font-weight: 700; text-decoration: underline; }
+    a { color: #fff; text-decoration: underline; }
   }
 
   // Accept and Reject look the same, so neither choice is pushed.
   &-Buttons {
     display: flex;
-    gap: 0.75rem;
+    gap: 0.625rem;
     margin-top: 1rem;
   }
 
   &-Button {
     flex: 1;
-    padding: 0.75rem 1rem;
-    border: 0;
-    border-radius: 4rem;
-    background: #18AEF0;
-    color: #fff;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #000;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #000;
     font: inherit;
-    font-weight: 700;
+    font-size: 0.8125rem;
+    font-weight: 500;
     cursor: pointer;
 
-    &:hover, &:focus-visible { background: #0f8fc7; }
+    &:hover, &:focus-visible { background: #f0f3f6; }
+  }
+
+  &-Details {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.25rem;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover, &:focus-visible { text-decoration: underline; }
   }
 }
 
+// Settings window
+.cnsd-Open { overflow: hidden; }
+
+.cnsd {
+  position: fixed;
+  z-index: 1001;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(17, 26, 34, 0.55);
+
+  &[hidden] { display: none; }
+
+  &-Dialog {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 44rem;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    background: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 24px 60px rgba(17, 26, 34, 0.3);
+    color: #111;
+    overflow: hidden;
+  }
+
+  &-Header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #e3e8ee;
+  }
+
+  &-Title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  &-Close {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #111;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover, &:focus-visible { background: #f0f3f6; }
+  }
+
+  &-Body {
+    padding: 0.5rem 1.5rem 1rem;
+    overflow-y: auto;
+  }
+
+  &-Intro {
+    margin: 0.75rem 0 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+
+    a { color: inherit; font-weight: 500; text-decoration: underline; }
+  }
+
+  &-Category {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid #e3e8ee;
+
+    &:last-child { border-bottom: 0; }
+  }
+
+  &-CategoryHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &-CategoryTitle {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  &-CategoryText {
+    margin: 0.5rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  // On/off switch
+  &-Switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 1.5rem;
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    input:disabled { cursor: not-allowed; }
+  }
+
+  &-SwitchTrack {
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+    background: #c9d3dd;
+    transition: background 0.15s;
+    pointer-events: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0.1875rem;
+      left: 0.1875rem;
+      width: 1.125rem;
+      height: 1.125rem;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.15s;
+    }
+  }
+
+  &-Switch input:checked + &-SwitchTrack { background: #18AEF0; }
+  &-Switch input:checked + &-SwitchTrack::after { transform: translateX(1.25rem); }
+  &-Switch input:disabled + &-SwitchTrack { opacity: 0.6; }
+  &-Switch input:focus-visible + &-SwitchTrack { outline: 2px solid #0f8fc7; outline-offset: 2px; }
+
+  &-Cookies {
+    margin-top: 0.75rem;
+
+    summary {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #1f2329;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 0.75rem;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+
+    th, td {
+      padding: 0.5rem 0.5rem 0.5rem 0;
+      border-bottom: 1px solid #edf1f5;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { font-weight: 500; color: #4a5a69; }
+  }
+
+  &-Footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e3e8ee;
+  }
+
+  &-Button {
+    padding: 0.65rem 1.25rem;
+    border: 1px solid #000;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #000;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover, &:focus-visible { background: #f0f3f6; }
+
+    &_Save { margin-left: auto; }
+  }
+
+  @media (max-width: 540px) {
+    &-Button { flex: 1 1 45%; }
+    &-Button_Save { flex-basis: 100%; margin-left: 0; }
+  }
+}
+
+// Footer link
 .ftr-CookieSettings {
   display: inline-block;
   margin-top: 0.5rem;
