@@ -79,6 +79,10 @@ When adding tags in GTM, don't add form-submission triggers that read field valu
 
 If LinkedIn Insight is needed later (for LinkedIn ad conversions or retargeting), add it in GTM behind a separate **Marketing** consent choice in the banner, and list LinkedIn in the Privacy Policy.
 
+## Deploying
+
+Cloudflare Workers Builds deploys every push to `main`. If a merge doesn't show up as a new `main` build under Workers & Pages → website → Deployments, nothing was deployed: push a new commit to `main` (for example through a small PR) to trigger a fresh build.
+
 ## Testing
 
 1. Set `gtm_id` and add your test host to `hosts` in a separate config file, for example `test.toml`, then build with `hugo --config config.toml,test.toml`.
