@@ -108,6 +108,13 @@ disableKinds = ['category'] # Categories disabled initially
 [params]
   relatedBlogsLength = 3
   description = "FivexL blog and case studies - Expert AWS insights, DevOps best practices, cloud engineering guidance, and real-world success stories"
+  # Google Tag Manager (docs/analytics.md). GA4 (G-55723FLKQ9) is configured inside the GTM
+  # container, not on the site. Empty gtm_id: no GTM, no cookie banner.
+  [params.analytics]
+    gtm_id = "GTM-MB95LRJZ"
+    # GTM only loads on these hostnames, so local, preview (*.workers.dev) and staging
+    # sites never send data to the production GA4 property.
+    hosts = ["fivexl.io", "www.fivexl.io"]
   # Downloadable resources (/resources/). The browser sends the form to Brevo; the R2 bucket
   # and the signing key for download links are configured on the Worker (wrangler.toml, src/resources.js).
   [params.resources]

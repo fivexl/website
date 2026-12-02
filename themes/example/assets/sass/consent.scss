@@ -1,0 +1,74 @@
+// Cookie consent banner and footer link (partials/analytics/, docs/analytics.md).
+.cns {
+  position: fixed;
+  z-index: 1000;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: 26rem;
+  padding: 1.25rem 1.5rem;
+  background: #fff;
+  border: 1px solid #e3e8ee;
+  border-radius: 0.75rem;
+  box-shadow: 0 14px 40px rgba(17, 26, 34, 0.18);
+  font-family: inherit;
+  color: #111;
+
+  &[hidden] { display: none; }
+
+  &-Title {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  &-Text {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+
+    a { color: inherit; font-weight: 700; text-decoration: underline; }
+  }
+
+  // Accept and Reject look the same, so neither choice is pushed.
+  &-Buttons {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  &-Button {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 0;
+    border-radius: 4rem;
+    background: #18AEF0;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover, &:focus-visible { background: #0f8fc7; }
+  }
+}
+
+.ftr-CookieSettings {
+  display: inline-block;
+  margin-top: 0.5rem;
+  color: white;
+  font-size: 13px;
+  text-decoration: underline;
+
+  &[hidden] { display: none !important; }
+
+  // Same breakpoints as the copyright line it sits under (Footer.scss).
+  &_Desktop {
+    display: none;
+    @media (min-width: 768px) { display: block; }
+  }
+
+  &_Mobile {
+    display: block;
+    @media (min-width: 768px) { display: none; }
+  }
+}
