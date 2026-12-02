@@ -1,0 +1,70 @@
+{{- /* Google Tag Manager, loaded only with the visitor's consent (docs/analytics.md).
+     - Consent Mode v2 defaults are set before anything else: everything denied.
+     - GTM (the official snippet) loads only on the production hostnames, only after the visitor
+       accepts analytics, and only once per page.
+     - GA4 is configured inside GTM; this site never loads gtag.js. The gtag() helper below only
+       pushes consent commands to the dataLayer, as Google documents for Consent Mode with GTM. */ -}}
+{{- with site.Params.analytics -}}{{- with .gtm_id -}}
+<script>
+(function () {
+  var GTM_ID = {{ . }};
+  var HOSTS = {{ site.Params.analytics.hosts }};
+  var KEY = 'fivexl-consent';
+  var MAX_AGE = 365 * 24 * 60 * 60 * 1000; // ask again after 12 months
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: 'denied'
+  });
+
+  var enabled = HOSTS.indexOf(window.location.hostname) !== -1;
+
+  function readChoice() {
+    try {
+      var v = JSON.parse(window.localStorage.getItem(KEY));
+      if (v && Date.now() - v.t < MAX_AGE) return v.analytics;
+    } catch (e) {}
+    return null;
+  }
+
+  function loadGtm() {
+    if (window.__fivexlGtmLoaded) return;
+    window.__fivexlGtmLoaded = true;
+    // Official GTM snippet
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer',GTM_ID);
+  }
+
+  // Remove Google Analytics cookies when the visitor withdraws consent.
+  function clearGaCookies() {
+    var domains = ['', window.location.hostname, '.' + window.location.hostname.replace(/^www\./, '')];
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (/^_ga(_|$)/.test(name)) domains.forEach(function (d) {
+        document.cookie = name + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : '');
+      });
+    });
+  }
+
+  window.fivexlConsent = {
+    enabled: enabled,
+    choice: readChoice,
+    set: function (granted) {
+      try { window.localStorage.setItem(KEY, JSON.stringify({ analytics: granted ? 'granted' : 'denied', t: Date.now() })); } catch (e) {}
+      gtag('consent', 'update', { analytics_storage: granted ? 'granted' : 'denied' });
+      if (granted && enabled) loadGtm(); else clearGaCookies();
+    }
+  };
+
+  if (enabled && readChoice() === 'granted') {
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+    loadGtm();
+  }
+})();
+</script>
+{{- end -}}{{- end -}}

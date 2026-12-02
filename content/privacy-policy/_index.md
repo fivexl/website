@@ -4,7 +4,7 @@ date: 2026-11-26
 draft: false
 ---
 
-This notice explains how FivexL Consulting Services OÜ handles the personal data you send us through the forms on this website: the newsletter sign-up, the contact and quote request form, webinar registration, webinar recording requests, and guide downloads.
+This notice explains how FivexL Consulting Services OÜ handles the personal data you send us through the forms on this website: the newsletter sign-up, the contact and quote request form, webinar registration, webinar recording requests, and guide downloads. It also explains the website analytics and cookies we use.
 
 By subscribing to our newsletter, you consent to FivexL Consulting Services OÜ processing your email to send updates, follow-ups, and occasional offers. You can unsubscribe anytime.
 
@@ -78,13 +78,34 @@ We keep your enquiry for as long as needed to respond to it and, if we work toge
 
 We keep your details for as long as needed for the webinar or guide you signed up for and to follow up on it, unless a longer period is required by law, and you can ask us to delete them at any time.
 
+## Analytics and cookies
+
+### Google Analytics (only with your consent)
+
+With your consent, we use Google Analytics 4, loaded through Google Tag Manager, to understand how visitors use our website, for example which pages are visited and how people find us. Google Analytics only runs after you click Accept in the cookie banner. If you reject or close the banner without choosing, it does not load.
+
+When it runs, Google Analytics receives the pages you visit, how you arrived (for example a link or the campaign tags in a page address), your approximate location derived from your IP address, and information about your device and browser. We do not send your name, email address or anything you type into our forms to Google Analytics.
+
+Google Analytics sets the cookies `_ga` and `_ga_<ID>` to tell visits apart. By default they expire after up to two years. Google keeps the analytics data for the retention period set in our Google Analytics account.
+
+Legal basis: your consent (GDPR Art. 6(1)(a)). You can change or withdraw it at any time with the **Cookie settings** link at the bottom of every page. When you withdraw it, we delete the Google Analytics cookies and Google Analytics no longer loads.
+
+### Cloudflare Web Analytics
+
+We also use Cloudflare Web Analytics, which counts page views without setting cookies and without following you across websites (legal basis: our legitimate interest in understanding how our website is used, GDPR Art. 6(1)(f)).
+
+### Your consent choice
+
+We save your choice in your browser's local storage, so we don't ask you on every page. We ask again after 12 months.
+
 ## Service providers, sharing & transfers
 
 We share your data only with trusted processors that help us provide these services:
 
 - **Brevo**: email delivery, newsletter subscription management, webinar registrations, webinar recording requests and guide downloads.
 - **Attio**: our CRM system, which stores newsletter subscribers, contact requests, webinar registrations, recording requests and guide downloads.
-- **Cloudflare**: website hosting and spam protection. To block automated spam, Cloudflare Turnstile checks technical information from your browser when you send a form (legal basis: our legitimate interest in keeping our forms free of abuse, GDPR Art. 6(1)(f)).
+- **Google**: website analytics (Google Analytics and Google Tag Manager), only with your consent.
+- **Cloudflare**: website hosting, privacy-friendly page view statistics (Cloudflare Web Analytics) and spam protection. To block automated spam, Cloudflare Turnstile checks technical information from your browser when you send a form (legal basis: our legitimate interest in keeping our forms free of abuse, GDPR Art. 6(1)(f)).
 
 If data is transferred outside the EEA, we use appropriate safeguards (such as Standard Contractual Clauses).
 

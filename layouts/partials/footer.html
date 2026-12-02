@@ -8,6 +8,7 @@
                 <img width="500" height="500" src="{{ $logo.Permalink }}" class="ftr-Logo" alt="FivexL logo" loading="lazy">
             </a>
             <span class="ftr-Copyright ftr-Copyright_Desktop" role="contentinfo">Copyright &copy;{{ now.Format "2006" }} FivexL</span>
+            {{ if site.Params.analytics.gtm_id }}<a href="#cookie-consent" class="ftr-CookieSettings ftr-CookieSettings_Desktop" data-cookie-settings hidden>Cookie settings</a>{{ end }}
         </div>
 
         <nav class="ftr-ExternalLinks">
@@ -25,6 +26,7 @@
                 {{ end }}
             </ul>
             <span class="ftr-Copyright ftr-Copyright_Mobile" role="contentinfo">Copyright &copy;{{ now.Format "2006" }} FivexL</span>
+            {{ if site.Params.analytics.gtm_id }}<a href="#cookie-consent" class="ftr-CookieSettings ftr-CookieSettings_Mobile" data-cookie-settings hidden>Cookie settings</a>{{ end }}
         </nav>
     </div>
 
