@@ -251,6 +251,21 @@
       });
     }
 
+    // GA4 event (docs/analytics.md), the same way as the contact form: only after Brevo accepted the form
+    // and the Worker returned the download link, and only when GTM is loaded (production host, analytics
+    // accepted). Only the guide's ID and name go in it, never form data.
+    function trackDownload() {
+      if (!window.__fivexlGtmLoaded) return;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'resource_download_request',
+        form_type: 'resource_download',
+        form_location: 'resource_page',
+        resource_id: {{ .Params.download_id | default .File.ContentBaseName }},
+        resource_name: {{ .Params.guide_name | default .Title }}
+      });
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
@@ -293,6 +308,7 @@
           frame.hidden = true;
           frame.src = url;
           document.body.appendChild(frame);
+          trackDownload();
         })
         .catch(function (err) {
           error.textContent = (err && err.userMessage) || 'Something went wrong. Please try again.';

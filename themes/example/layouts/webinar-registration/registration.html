@@ -103,7 +103,7 @@
         </div>
       </div>
       {{ else }}
-      <div class="wr-Ended_Newsletter">{{ partial "newsletter_form.html" $ }}</div>
+      <div class="wr-Ended_Newsletter" data-form-location="webinar_page">{{ partial "newsletter_form.html" $ }}</div>
       {{ end }}
     </div>
 
@@ -276,6 +276,28 @@
 
 {{ define "bodyScripts" }}
 <script>
+  // GA4 events for the webinar forms (docs/analytics.md), the same way as the contact form: only after a
+  // confirmed submission, and only when GTM is loaded (production host, analytics accepted). Only the
+  // webinar's ID and name go in them, never form data. done() runs once GTM has handled the event, or after
+  // at most 1.5 seconds (GTM blocked or slow), so a redirect waits until the event has been sent.
+  window.fivexlWebinarTrack = function (eventName, formType, done) {
+    var finished = false;
+    function finish() { if (!finished) { finished = true; if (done) done(); } }
+    if (!window.__fivexlGtmLoaded) { finish(); return; }
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: eventName,
+      form_type: formType,
+      form_location: 'webinar_page',
+      webinar_id: {{ path.Base (strings.TrimSuffix "/" .RelPermalink) }},
+      webinar_name: {{ .Params.webinar_name | default .Title }},
+      eventCallback: finish,
+      eventTimeout: 1500
+    });
+    setTimeout(finish, 1600);
+  };
+</script>
+<script>
   (function () {
 
     // While sending: disable the button, show a spinner and "Sending…", then put the label back.
@@ -361,6 +383,12 @@
         .then(function (data) {
           if (data && data.success === false) throw new Error('Brevo rejected the submission');
           return saveToAttio();
+        })
+        .then(function () {
+          // Registered: send the GA4 event first, then go on. The button stays disabled until then.
+          return new Promise(function (resolve) {
+            window.fivexlWebinarTrack('webinar_registration', 'webinar', resolve);
+          });
         })
         .then(function () {
           // Brevo's own "confirmation page" redirect never runs for this background request, so redirect here.
@@ -486,6 +514,7 @@
           form.hidden = true;
           done.hidden = false;
           document.querySelector('[data-wr-rec-sub]').textContent = 'Thanks! Here’s the recording. You can watch it now or copy the link for later.';
+          window.fivexlWebinarTrack('webinar_recording_request', 'webinar_recording');
         })
         .catch(function (err) {
           error.textContent = ((err && err.userMessage) || fallback) + (err && err.ref ? ' (ref: ' + err.ref + ')' : '');

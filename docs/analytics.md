@@ -54,17 +54,25 @@ In the GTM container (Tag Manager → your container):
    - Consent settings: **Built-in consent checks** (`analytics_storage`). Under Additional consent checks, choose **Require additional consent for tag to fire** and add `analytics_storage`.
 3. Don't add another GA4 or Google tag for the same ID, and don't add Universal Analytics or other `gtag.js` tags.
 4. **Contact form conversion** (`generate_lead`, see [Conversions](#conversions)):
-   - Variables → User-Defined → New → **Data Layer Variable**: `form_type` (name `DLV - form_type`) and `lead_type` (name `DLV - lead_type`).
+   - Variables → User-Defined → New → **Data Layer Variable**: `form_type` (name `DLV - form_type`), `lead_type` (name `DLV - lead_type`) and `form_location` (name `DLV - form_location`).
    - Triggers → New → **Custom Event**, event name `generate_lead`, fires on All Custom Events. Name it `CE - generate_lead`.
-   - Tags → New → **Google Analytics: GA4 Event**: Measurement ID `G-55723FLKQ9`, event name `generate_lead`, event parameters `form_type` = `{{DLV - form_type}}` and `lead_type` = `{{DLV - lead_type}}`. Trigger: `CE - generate_lead`. Consent settings: require additional consent `analytics_storage`, as for the Google tag.
-5. Publish the container.
+   - Tags → New → **Google Analytics: GA4 Event**: Measurement ID `G-55723FLKQ9`, event name `generate_lead`, event parameters `form_type` = `{{DLV - form_type}}`, `lead_type` = `{{DLV - lead_type}}` and `form_location` = `{{DLV - form_location}}`. Trigger: `CE - generate_lead`. Consent settings: require additional consent `analytics_storage`, as for the Google tag.
+5. **The other form events** (see [Conversions](#conversions)): add Data Layer Variables `DLV - webinar_id`, `DLV - webinar_name`, `DLV - resource_id` and `DLV - resource_name` the same way. Then, for each event name below, add a **Custom Event** trigger (`CE - <event>`) and a **GA4 Event** tag with the same event name, the parameters listed, the trigger, and the `analytics_storage` consent requirement:
+   - `newsletter_signup`: `form_type`, `form_location`
+   - `webinar_registration`: `form_type`, `form_location`, `webinar_id`, `webinar_name`
+   - `webinar_recording_request`: `form_type`, `form_location`, `webinar_id`, `webinar_name`
+   - `resource_download_request`: `form_type`, `form_location`, `resource_id`, `resource_name`
+
+   Don't add `eventCallback` or `eventTimeout` as parameters: they are GTM's own keys for the webinar redirect. The quickest way to make each tag or trigger is to open an existing one → ⋮ (next to Save) → **Copy**, then change the name, the event name, the parameters and the trigger.
+6. Publish the container.
 
 In GA4 (Admin → Data streams → the web stream for fivexl.io):
 
 - **Enhanced measurement** → Page views → Show advanced settings → turn **off** "Page changes based on browser history events".
 - **Enhanced measurement** → turn **off** "Form interactions" (it isn't needed, and it keeps form activity out of analytics).
 - **Redact data**: turn on email redaction and query-parameter redaction (add parameters such as `email`, `name`).
-- Admin → Events: once `generate_lead` has arrived (it can take up to a day to show), mark it as a **key event**. It is one of Google's recommended events, so it may already be listed.
+- Admin → Data display → **Custom definitions** → Create custom dimension, scope **Event**, one for each parameter: `form_type`, `form_location`, `lead_type`, `webinar_id`, `webinar_name`, `resource_id` and `resource_name` (dimension name and event parameter the same). Without them the parameters are collected but don't show in standard reports. A dimension only collects data from the moment it is created. If a parameter isn't in the Event parameter dropdown yet, type its name.
+- Admin → Events: once `generate_lead` has arrived (it can take up to a day to show), mark it as a **key event**. It is one of Google's recommended events, so it may already be listed. Mark the other form events as key events too if they count as conversions (for example `webinar_registration` and `resource_download_request`).
 - Admin → Data collection and modification → **Data retention**: choose the retention period (for example 14 months). The Privacy Policy refers to "the retention period set in our Google Analytics account".
 
 ## Conversions
@@ -72,19 +80,35 @@ In GA4 (Admin → Data streams → the web stream for fivexl.io):
 The contact form (`themes/example/layouts/partials/contact_form.html`, used on `/contact/` and `/retainer/`) pushes one event after a successful submission:
 
 ```js
-window.dataLayer.push({ event: 'generate_lead', form_type: 'contact', lead_type: 'consulting_inquiry' });
+window.dataLayer.push({ event: 'generate_lead', form_type: 'contact', form_location: 'contact_page', lead_type: 'consulting_inquiry' });
 ```
 
 - It runs only after the Worker (`/api/contact`) answers with `ok: true`, that is after the person was saved in Attio. Button clicks, validation errors, captcha failures and failed requests never push it.
 - It runs once per submission: after success, the form is replaced by the thank-you message, so it can't be sent again without reloading the page.
 - It is pushed only when GTM is loaded (`window.__fivexlGtmLoaded`), so only on the production hostnames and only for visitors who accepted analytics. Without consent nothing is added to the `dataLayer`, so GTM can't send it later when the visitor accepts on the same page.
-- It carries only the two fixed values above: no name, email, project description or page content.
+- `form_location` is `contact_page` on `/contact/` and `retainer_page` on `/retainer/`. It comes from `data-form-location` on the form: by default the page's folder name plus `_page`, or the shortcode's `location` value (`{{< contact_form location="..." >}}`).
+- It carries only these fixed values: no name, email, project description or page content.
+
+The other four forms push their own events the same way: once, after the same success check the form already uses to show its success message, and only when GTM is loaded.
+
+| Event | Form | Pushed when | Parameters |
+|---|---|---|---|
+| `newsletter_signup` | Newsletter (`partials/newsletter_form.html`) | The Worker `/api/subscribe` answers `ok: true` | `form_type: newsletter`, `form_location` |
+| `webinar_registration` | Webinar registration (`webinar-registration/registration.html`) | Brevo accepted the registration (Attio is saved after that, as before), before the redirect to the thank-you page | `form_type: webinar`, `form_location: webinar_page`, `webinar_id`, `webinar_name` |
+| `webinar_recording_request` | Webinar recording (same file) | The Worker `/api/webinar` answers `ok: true` with the link | `form_type: webinar_recording`, `form_location: webinar_page`, `webinar_id`, `webinar_name` |
+| `resource_download_request` | Guide download (`resources/single.html`) | Brevo accepted the form **and** the Worker returned the download link | `form_type: resource_download`, `form_location: resource_page`, `resource_id`, `resource_name` |
+
+- `form_location` says where the form is: `subscribe_section` (the sign-up block at the bottom of most pages), `newsletter_page` (`/newsletter/`), `webinar_page`, `resource_page`, and for the contact form `contact_page` or `retainer_page`. For the newsletter it comes from `data-form-location` on the block around the form.
+- `webinar_id` is the last part of the webinar page's address (for example `aws-agentcore`), and `webinar_name` is `webinar_name` from its front matter (or the title): the same name the Worker uses in Attio.
+- `resource_id` is the guide's `download_id`, and `resource_name` is `guide_name` (or the title).
+- **Webinar redirect:** the registration waits for GTM before going to the thank-you page. The event is pushed with `eventCallback`, which GTM calls once its tags have run. If GTM is slow or blocked, the page goes on after at most 1.5 seconds. Without consent there is no wait.
+- After "Register someone else", a second registration is a new submission and sends its own event.
 
 ## Personal data
 
 Nothing on the site sends personal data to Google Analytics:
 
-- The site pushes nothing to the `dataLayer` except the consent commands above and the contact form's `generate_lead` event, which has only fixed values (see [Conversions](#conversions)). There are no user IDs and no form data.
+- The site pushes nothing to the `dataLayer` except the consent commands above and the form events, which have only fixed values and the webinar's or guide's ID and name (see [Conversions](#conversions)). There are no user IDs and no form data.
 - All forms (contact, newsletter, webinar, recording, guide download) post to the Worker API or Brevo with `POST`. Names, email addresses and project descriptions never appear in page URLs, page titles or the `dataLayer`.
 - After a webinar registration, the visitor is sent to a thank-you page whose address contains no personal data.
 - Campaign tags (`utm_*`) in page addresses are the only query parameters GA4 sees, and they contain no personal data.
@@ -115,9 +139,15 @@ Cloudflare Workers Builds deploys every push to `main`. If a merge doesn't show 
 7. In GTM **Preview** mode on fivexl.io: the GA4 tag fires once per page, only after Accept.
 8. Contact form, in GTM **Preview** mode on fivexl.io with analytics accepted:
    - Submit with an empty field or a wrong email: the browser shows the validation message, and no `generate_lead` appears in Tag Assistant.
-   - Submit a real test request: after the thank-you message, Tag Assistant shows one `generate_lead` event with `form_type: contact` and `lead_type: consulting_inquiry`, and the GA4 Event tag fires once. The person appears in Attio as before.
+   - Submit a real test request: after the thank-you message, Tag Assistant shows one `generate_lead` event with `form_type: contact`, `form_location: contact_page` (or `retainer_page` on `/retainer/`) and `lead_type: consulting_inquiry`, and the GA4 Event tag fires once. The person appears in Attio as before.
    - With analytics rejected: the form still works and the person is saved in Attio, but `window.dataLayer` has no `generate_lead`.
    - In GA4 → Reports → Realtime, `generate_lead` shows under Event count by Event name.
+9. The other forms, the same way in GTM **Preview** with analytics accepted. Use test details and delete the test person in Attio and Brevo afterwards.
+   - Newsletter: subscribe in the block at the bottom of a blog post (`form_location: subscribe_section`) and on `/newsletter/` (`newsletter_page`). One `newsletter_signup` each.
+   - Webinar registration: on an upcoming webinar (or a past one with `?registration=open`), register. One `webinar_registration` appears in Tag Assistant before the thank-you page loads, and the GA4 tag fires.
+   - Webinar recording: on a past webinar with a recording, ask for it. One `webinar_recording_request` when the Watch button appears.
+   - Guide download: download a guide. One `resource_download_request` when the download starts.
+   - A validation error or a failed request sends no event, and with analytics rejected every form still works but sends nothing.
 
 ## Files
 
@@ -128,7 +158,11 @@ Cloudflare Workers Builds deploys every push to `main`. If a merge doesn't show 
 | `themes/example/layouts/partials/analytics/consent_banner.html` | New: cookie banner and its script |
 | `themes/example/layouts/partials/head.html` | Includes `gtm_head.html` at the top of `<head>` |
 | `themes/example/layouts/_default/baseof.html` | Includes the banner at the end of `<body>` |
-| `themes/example/layouts/partials/contact_form.html` | `generate_lead` event after a successful submission |
+| `themes/example/layouts/partials/contact_form.html`, `themes/example/layouts/shortcodes/contact_form.html` | `generate_lead` event after a successful submission, with `form_location` from `data-form-location` on the form |
+| `themes/example/layouts/partials/newsletter_form.html` | `newsletter_signup` event |
+| `themes/example/layouts/webinar-registration/registration.html` | `webinar_registration` and `webinar_recording_request` events; `form_location` on the ended-webinar newsletter block |
+| `themes/example/layouts/resources/single.html` | `resource_download_request` event |
+| `layouts/partials/email_subscription.html`, `themes/example/layouts/partials/email_subscription.html`, `layouts/newsletter/single.html` | `data-form-location` on the newsletter blocks |
 | `layouts/partials/footer.html` | Cookie settings link (desktop and mobile) |
 | `themes/example/assets/sass/consent.scss` | New: banner and footer link styles |
 | `themes/example/assets/sass/main.scss` | Imports `consent.scss` |
