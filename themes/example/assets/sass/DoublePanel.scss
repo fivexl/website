@@ -72,7 +72,9 @@
       top: -3.5rem;
       left: 0;
       background: white;
-      box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.505882);
+      // Phones: shadow only below the panel. A plain shadow also showed along the panel's
+      // tilted top edge, as a faint diagonal line above the title.
+      box-shadow: 0px 7px 6px -4px rgba(0, 0, 0, 0.505882);
       transform: skew(0deg, var(--dpAngle));
       transform-origin: bottom right;
       transition: transform 0.26s ease-in;
