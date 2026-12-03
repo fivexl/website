@@ -1,5 +1,5 @@
 {{ if .Params.url }}
-<a class="svc-Card" href="{{ .Params.url }}">
+<a class="svc-Card" href="{{ .Params.url }}"{{ with .Params.cta_name }} data-cta-name="{{ . }}" data-cta-location="middle"{{ end }}>
     <h3 class="svc-Card_Title">{{ .Params.title }}</h3>
     <p class="svc-Card_Description">{{ .Params.description }}</p>
     <span class="svc-Card_Link">Learn more →</span>

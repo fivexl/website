@@ -6,7 +6,7 @@
     {{ if .Params.callout_cta_heading }}
     <section class="ccta">
         <h2 class="ccta-Heading">{{ .Params.callout_cta_heading | markdownify }}</h2>
-        {{ partial "button_cta" (dict "url" .Params.callout_cta_url "text" .Params.callout_cta_text) }}
+        {{ partial "button_cta" (dict "url" .Params.callout_cta_url "text" .Params.callout_cta_text "cta_name" .Params.callout_cta_name "cta_location" "bottom") }}
     </section>
     {{ end }}
     <script type="text/javascript" src="/js/carousel.js"></script>

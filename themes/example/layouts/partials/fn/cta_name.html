@@ -1,0 +1,14 @@
+{{- /* Standardized name for the GA4 cta_click event (docs/analytics.md → CTA clicks).
+     Input: dict "url" and optional "name". An explicit name wins. Otherwise the destination decides:
+     the contact page → book_consultation, the retainer quote popup → get_quote.
+     Anything else returns "" and is not tracked (service navigation, recruitment, educational links). */ -}}
+{{- $name := .name | default "" -}}
+{{- if not $name -}}
+  {{- $url := .url | default "" | string -}}
+  {{- if findRE `^(https://(www\.)?fivexl\.io)?/contact/?([?#].*)?$` $url 1 -}}
+    {{- $name = "book_consultation" -}}
+  {{- else if eq $url "#retainer-popup" -}}
+    {{- $name = "get_quote" -}}
+  {{- end -}}
+{{- end -}}
+{{- return $name -}}

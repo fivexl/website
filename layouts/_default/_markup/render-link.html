@@ -1,1 +1,2 @@
-<a href="{{ .Destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if not (hasPrefix .Destination "#") }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Text | safeHTML }}</a>{{- /* trim the file's trailing newline, which renders as a space before punctuation */ -}}
+{{- $cta := partial "fn/cta_name" (dict "url" .Destination) -}}
+<a href="{{ .Destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if not (hasPrefix .Destination "#") }} target="_blank" rel="noopener noreferrer"{{ end }}{{ with $cta }} data-cta-name="{{ . }}" data-cta-location="inline"{{ end }}>{{ .Text | safeHTML }}</a>{{- /* trim the file's trailing newline, which renders as a space before punctuation */ -}}

@@ -21,7 +21,7 @@ images: [ 'featured.png' ]
 {{< service_item title="Production-Ready ECS Infrastructure" description="Take your infrastructure to the next level so it grows with you - from first prototype to production scale." url="/ecs-blueprint/" >}}
 {{< service_item title="Amazon Bedrock in Production" description="Deploy AI securely in production for startups and regulated companies alike." url="/ai-to-production/" >}}
 {{< service_item title="Cloud Migration to AWS" description="Seamlessly move your infrastructure to AWS so you can focus on your product, not the move." url="/aws-migration/" >}}
-{{< service_item title="AWS Security Review" description="Audit your existing AWS setup and get a clear picture of your security posture and what to fix." url="/contact/" >}}
+{{< service_item title="AWS Security Review" description="Audit your existing AWS setup and get a clear picture of your security posture and what to fix." url="/contact/" cta_name="aws_security_review" >}}
 {{< service_item title="Managed AWS Support" description="Continuous cloud engineering support after the initial build - we stay on as your dedicated AWS team." url="/retainer/" >}}
 {{< /services_grid >}}
 

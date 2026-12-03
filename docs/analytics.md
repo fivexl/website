@@ -64,14 +64,15 @@ In the GTM container (Tag Manager → your container):
    - `resource_download_request`: `form_type`, `form_location`, `resource_id`, `resource_name`
 
    Don't add `eventCallback` or `eventTimeout` as parameters: they are GTM's own keys for the webinar redirect. The quickest way to make each tag or trigger is to open an existing one → ⋮ (next to Save) → **Copy**, then change the name, the event name, the parameters and the trigger.
-6. Publish the container.
+6. **CTA clicks** (`cta_click`, see [CTA clicks](#cta-clicks)): Data Layer Variables `DLV - cta_name` and `DLV - cta_location`, a Custom Event trigger `CE - cta_click`, and a GA4 Event tag `GA4 Event – cta_click` with parameters `cta_name` and `cta_location`, the trigger and the `analytics_storage` consent requirement.
+7. Publish the container.
 
 In GA4 (Admin → Data streams → the web stream for fivexl.io):
 
 - **Enhanced measurement** → Page views → Show advanced settings → turn **off** "Page changes based on browser history events".
 - **Enhanced measurement** → turn **off** "Form interactions" (it isn't needed, and it keeps form activity out of analytics).
 - **Redact data**: turn on email redaction and query-parameter redaction (add parameters such as `email`, `name`).
-- Admin → Data display → **Custom definitions** → Create custom dimension, scope **Event**, one for each parameter: `form_type`, `form_location`, `lead_type`, `webinar_id`, `webinar_name`, `resource_id` and `resource_name` (dimension name and event parameter the same). Without them the parameters are collected but don't show in standard reports. A dimension only collects data from the moment it is created. If a parameter isn't in the Event parameter dropdown yet, type its name.
+- Admin → Data display → **Custom definitions** → Create custom dimension, scope **Event**, one for each parameter: `form_type`, `form_location`, `lead_type`, `webinar_id`, `webinar_name`, `resource_id`, `resource_name`, `cta_name` and `cta_location` (dimension name and event parameter the same). Without them the parameters are collected but don't show in standard reports. A dimension only collects data from the moment it is created. If a parameter isn't in the Event parameter dropdown yet, type its name.
 - Admin → Events: once `generate_lead` has arrived (it can take up to a day to show), mark it as a **key event**. It is one of Google's recommended events, so it may already be listed. Mark the other form events as key events too if they count as conversions (for example `webinar_registration` and `resource_download_request`).
 - Admin → Data collection and modification → **Data retention**: choose the retention period (for example 14 months). The Privacy Policy refers to "the retention period set in our Google Analytics account".
 
@@ -103,6 +104,41 @@ The other four forms push their own events the same way: once, after the same su
 - `resource_id` is the guide's `download_id`, and `resource_name` is `guide_name` (or the title).
 - **Webinar redirect:** the registration waits for GTM before going to the thank-you page. The event is pushed with `eventCallback`, which GTM calls once its tags have run. If GTM is slow or blocked, the page goes on after at most 1.5 seconds. Without consent there is no wait.
 - After "Register someone else", a second registration is a new submission and sends its own event.
+
+## CTA clicks
+
+Every commercial call to action pushes one event when it is clicked:
+
+```js
+window.dataLayer.push({ event: 'cta_click', cta_name: 'book_consultation', cta_location: 'hero' });
+```
+
+- One listener in `partials/analytics/gtm_head.html` handles every link with a `data-cta-name` attribute. It runs in the capture phase, so it also sees clicks that the page's own script stops (the retainer quote popup), and it is added once per page, so each click is sent once.
+- Like the form events, it pushes only when GTM is loaded: on the production hostnames and after the visitor accepted analytics.
+- It sends only the two values below: no link text, URL or page content. GA4 already records the page.
+- The form events (`generate_lead` and the others) are unchanged. Clicking "Get a Quote" sends `cta_click`; submitting the quote form still sends `generate_lead`.
+
+`cta_name` (from `partials/fn/cta_name.html`): an explicit name wins; otherwise any link to the contact page is `book_consultation` and any link to `#retainer-popup` is `get_quote`. Links that resolve to no name are not tracked, so service navigation, recruitment buttons and educational links send nothing.
+
+| `cta_name` | CTA | Where |
+|---|---|---|
+| `contact` | Contact (header menu, `cta_name` in `config.toml`) | Every page |
+| `book_consultation` | Book a consultation, Start Your Success Story, contact links in blog posts | Home, service pages, About, case studies, blog posts |
+| `get_quote` | Get a Quote (opens the quote form) | `/retainer/` |
+| `aws_security_review` | AWS Security Review card (`cta_name` on the `service_item`) | Home |
+| `infra_clinic_apply` | Book a Free Discovery Call, Apply Now (external Google Form; only the click can be tracked) | `/infra_clinic/` |
+
+`cta_location` is set by the template that renders the CTA:
+
+| `cta_location` | Template |
+|---|---|
+| `navigation` | Header menu (`partials/header.html`) |
+| `hero` | Top panel (`partials/double_panel.html`) |
+| `middle` | `our_team` shortcode, case study testimonial, `service_item` card; the default for `button_cta` |
+| `bottom` | Closing call-out (`callout_cta` shortcode and the `callout_cta_*` section of the service, retainer and Infra Clinic layouts), About page, case study benefits |
+| `inline` | Contact links in Markdown text (`_markup/render-link.html`) |
+
+To track a new CTA: use `button_cta` (or `callout_cta`, `our_team`) with a link to the contact page or `#retainer-popup`, or give it `cta_name`. For a new kind of CTA, add a new standardized name here and pass it as `cta_name` (front matter `button_cta.cta_name`, `callout_cta_name`, or the shortcode's `cta_name`).
 
 ## Personal data
 
@@ -148,6 +184,14 @@ Cloudflare Workers Builds deploys every push to `main`. If a merge doesn't show 
    - Webinar recording: on a past webinar with a recording, ask for it. One `webinar_recording_request` when the Watch button appears.
    - Guide download: download a guide. One `resource_download_request` when the download starts.
    - A validation error or a failed request sends no event, and with analytics rejected every form still works but sends nothing.
+10. CTA clicks, in GTM **Preview** with analytics accepted. Tag Assistant keeps the events from before a page change. For each click, one `cta_click` with the `GA4 Event – cta_click` tag fired once:
+   - Header **Contact**: `contact`, `navigation`.
+   - Home: hero **Book a consultation** (`book_consultation`, `hero`), **AWS Security Review** card (`aws_security_review`, `middle`), **Our Team** button (`book_consultation`, `middle`), closing button (`book_consultation`, `bottom`). The other service cards send nothing.
+   - `/retainer/`: each **Get a Quote** (`get_quote`, `hero` / `middle` / `bottom`) opens the popup; submitting the form there still sends `generate_lead` (`retainer_page`).
+   - `/infra_clinic/`: **Book a Free Discovery Call** and **Apply Now** (`infra_clinic_apply`).
+   - A case study: testimonial **Book a consultation** (`middle`) and **Start Your Success Story** (`bottom`).
+   - A blog post with a contact link, for example `/blog/just-in-time-access-aws/`: `book_consultation`, `inline`.
+   - `/career/` buttons and other blog links send no `cta_click`. With analytics rejected, nothing is pushed.
 
 ## Files
 
@@ -162,6 +206,10 @@ Cloudflare Workers Builds deploys every push to `main`. If a merge doesn't show 
 | `themes/example/layouts/partials/newsletter_form.html` | `newsletter_signup` event |
 | `themes/example/layouts/webinar-registration/registration.html` | `webinar_registration` and `webinar_recording_request` events; `form_location` on the ended-webinar newsletter block |
 | `themes/example/layouts/resources/single.html` | `resource_download_request` event |
+| `themes/example/layouts/partials/analytics/gtm_head.html` | `cta_click` listener |
+| `themes/example/layouts/partials/fn/cta_name.html` | New: standardized CTA name |
+| `themes/example/layouts/partials/button_cta.html`, `partials/double_panel.html`, `partials/case_study_testimonial.html`, `partials/header.html`, `shortcodes/our_team.html`, `shortcodes/callout_cta.html`, `shortcodes/service_item.html`, `shortcodes/case_study/benefits.html`, the service `single.html` layouts, `layouts/retainer/single.html`, `layouts/infra_clinic/single.html`, `layouts/about/list.html`, `layouts/_default/_markup/render-link.html` | `data-cta-name` and `data-cta-location` on commercial CTAs |
+| `config.toml`, `content/_index.md`, `content/infra_clinic/index.md` | Explicit `cta_name` for the Contact menu item, the AWS Security Review card and the Infra Clinic CTAs |
 | `layouts/partials/email_subscription.html`, `themes/example/layouts/partials/email_subscription.html`, `layouts/newsletter/single.html` | `data-form-location` on the newsletter blocks |
 | `layouts/partials/footer.html` | Cookie settings link (desktop and mobile) |
 | `themes/example/assets/sass/consent.scss` | New: banner and footer link styles |
