@@ -42,7 +42,7 @@ For private targets that the Runtime itself needs to reach, use [Runtime VPC con
 
 ## Expose one read-only tool
 
-Register a ticket lookup as an MCP tool in [AgentCore Gateway](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-building.html). Authenticate callers at Gateway and give it a separate, narrowly scoped credential for the target. If the target needs to act as the user, choose a [supported user-delegated flow](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html) and enforce record-level access at the API.
+Register a ticket lookup as an MCP tool in [AgentCore Gateway](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-building.html). Authenticate callers at Gateway and carry the verified user identity through to the API. Have the API authorize each ticket lookup against that identity. Give Gateway a narrowly scoped credential for the target, or use a [supported user-delegated flow](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html) when the API needs to act on the user's behalf.
 
 Gateway policies evaluate calls that pass through Gateway. Use target authorization, IAM, and network controls to block direct calls from the Runtime. [Temporal policy limits](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-session-based-temporal.html) apply to a policy session. Enforce any per-user quota across sessions separately.
 
