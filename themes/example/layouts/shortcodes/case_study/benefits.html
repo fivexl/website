@@ -25,7 +25,7 @@
             </div>
         </div>
         {{- if .Get "cta_text" -}}
-            {{- partial "button_cta" (dict "text" (.Get "cta_text") "url" (.Get "cta_url")) -}}
+            {{- partial "button_cta" (dict "text" (.Get "cta_text") "url" (.Get "cta_url") "cta_location" "bottom") -}}
         {{- end -}}
     </div>
 </section>

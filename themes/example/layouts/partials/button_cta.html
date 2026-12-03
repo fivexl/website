@@ -1,3 +1,8 @@
-<a class="ButtonCTA{{ with .classes }} {{ . }}{{ end }} {{ partial "fn/spacing_classes" . }}" href="{{ .url }}" 
-     {{- with .style -}}style="{{ . | safeCSS }}"{{- end -}}
+{{- /* CTA button. Context: dict "url", "text", optional "classes", "style", spacing (mt/mb), and for the GA4
+     cta_click event "cta_name" (optional, see fn/cta_name) and "cta_location" (hero, middle or bottom;
+     default middle). Buttons without a CTA name are not tracked. */ -}}
+{{- $cta := partial "fn/cta_name" (dict "url" .url "name" .cta_name) -}}
+<a class="ButtonCTA{{ with .classes }} {{ . }}{{ end }} {{ partial "fn/spacing_classes" . }}" href="{{ .url }}"
+     {{- with $cta }} data-cta-name="{{ . }}" data-cta-location="{{ $.cta_location | default "middle" }}"{{ end }}
+     {{- with .style -}} style="{{ . | safeCSS }}"{{- end -}}
  >{{ .text }}</a>

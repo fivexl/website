@@ -65,6 +65,25 @@
     gtag('consent', 'update', { analytics_storage: 'granted' });
     loadGtm();
   }
+
+  // GA4 cta_click (docs/analytics.md → CTA clicks): one listener for every commercial CTA. A CTA is any
+  // link with data-cta-name, set by the shared templates (button_cta, header menu, service_item, the
+  // Markdown link hook). It runs in the capture phase, so it sees the click even when the page's own
+  // handler stops it (the retainer quote popup). Like the form events, it pushes only when GTM is loaded:
+  // on the production hostnames and after the visitor accepted analytics.
+  if (!window.__fivexlCtaTracking) {
+    window.__fivexlCtaTracking = true;
+    document.addEventListener('click', function (e) {
+      if (!window.__fivexlGtmLoaded) return;
+      var el = e.target && e.target.closest ? e.target.closest('[data-cta-name]') : null;
+      if (!el) return;
+      window.dataLayer.push({
+        event: 'cta_click',
+        cta_name: el.getAttribute('data-cta-name'),
+        cta_location: el.getAttribute('data-cta-location') || 'middle'
+      });
+    }, true);
+  }
 })();
 </script>
 {{- end -}}{{- end -}}

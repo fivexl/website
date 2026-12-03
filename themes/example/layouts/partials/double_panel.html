@@ -4,7 +4,7 @@
         <div class="dp-SummaryPanel">
             {{ with .heading }}<h2>{{ . }}</h2>{{ end }}
             {{ with .subheading }}<span>{{ . }}</span>{{ end }}
-            {{ with .button_cta }}{{ partial "button_cta" . }}{{ end }}
+            {{ with .button_cta }}{{ partial "button_cta" (merge . (dict "cta_location" "hero")) }}{{ end }}
         </div>
         {{ partial "media_panel" .media_panel }}
     </div>
@@ -17,7 +17,7 @@
             {{ with .subheading }}<span>{{ . }}</span>{{ end }}
         </div>
         {{ partial "media_panel" .media_panel }}
-        {{ with .button_cta }}{{ partial "button_cta" . }}{{ end }}
+        {{ with .button_cta }}{{ partial "button_cta" (merge . (dict "cta_location" "hero")) }}{{ end }}
         {{ with .button_subtext }}<p class="dp-ButtonSubtext">{{ . }}</p>{{ end }}
     </div>
 </section>
@@ -31,7 +31,7 @@
                 {{- range . -}}{{ partial "icon_link" . }}{{- end -}}
             </div>
         {{ end }}
-        {{ with .button_cta }}{{ partial "button_cta" . }}{{ end }}
+        {{ with .button_cta }}{{ partial "button_cta" (merge . (dict "cta_location" "hero")) }}{{ end }}
     </section>
     {{ partial "media_panel" .media_panel }}
 </section>

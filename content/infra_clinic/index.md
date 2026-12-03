@@ -13,6 +13,7 @@ transparent_nav: true
 callout_cta_heading: "Join FivexL Infra Clinic"
 callout_cta_url: "https://docs.google.com/forms/d/e/1FAIpQLSeNjypPVQkMbmgLN_VgCHae5-aoA7WVWbr2GiYPlzF33h_E9A/viewform?usp=header"
 callout_cta_text: "Book a Free Discovery Call"
+callout_cta_name: "infra_clinic_apply"
 callout_cta_subtext: "Apply by the 20th of each month to be considered for the next Infra Clinic."
 faq:
   - question: "Why only one startup per month?"
@@ -32,11 +33,11 @@ double_panel:
   icon_links:
     - { url: "https://github.com/fivexl", icon: "github" }
     - { url: "https://www.linkedin.com/company/5xl", icon: "linkedin" }
-  button_cta: { url: "https://docs.google.com/forms/d/e/1FAIpQLSeNjypPVQkMbmgLN_VgCHae5-aoA7WVWbr2GiYPlzF33h_E9A/viewform?usp=header", text: "Book a Free Discovery Call" }
+  button_cta: { url: "https://docs.google.com/forms/d/e/1FAIpQLSeNjypPVQkMbmgLN_VgCHae5-aoA7WVWbr2GiYPlzF33h_E9A/viewform?usp=header", text: "Book a Free Discovery Call", cta_name: "infra_clinic_apply" }
   media_panel: { url: "https://www.youtube.com/watch?v=wxrH1MicgRA" }
 ---
 
-{{< our_team heading="What is FivexL Infra Clinic?" cta_url="https://docs.google.com/forms/d/e/1FAIpQLSeNjypPVQkMbmgLN_VgCHae5-aoA7WVWbr2GiYPlzF33h_E9A/viewform?usp=header" cta_text="Apply Now" >}}
+{{< our_team heading="What is FivexL Infra Clinic?" cta_url="https://docs.google.com/forms/d/e/1FAIpQLSeNjypPVQkMbmgLN_VgCHae5-aoA7WVWbr2GiYPlzF33h_E9A/viewform?usp=header" cta_text="Apply Now" cta_name="infra_clinic_apply" >}}
 {{< md >}}
 **Infra Clinic** is a monthly program for startups building on AWS.
 Each month, we choose one startup and spend four weeks inside their real AWS environment – reviewing architecture, security, costs, and delivery, and helping implement the most important fixes.
