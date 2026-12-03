@@ -42,6 +42,20 @@
     var fallback = 'Something went wrong. Please try again{{ with site.Params.contact.email }}, or email us at {{ . }}{{ end }}.';
     var sitekey = {{ $sitekey }};
 
+    // GA4 event (docs/analytics.md), the same way as the contact form: only after the Worker confirms the
+    // sign-up, and only when GTM is loaded (production host, analytics accepted). No form data goes in it.
+    // form_location comes from data-form-location on the block around the form.
+    function trackSignup(form) {
+      if (!window.__fivexlGtmLoaded) return;
+      var place = form.closest('[data-form-location]');
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'newsletter_signup',
+        form_type: 'newsletter',
+        form_location: place ? place.getAttribute('data-form-location') : 'page'
+      });
+    }
+
     // The sign-up box is on most pages, so Turnstile only loads once someone starts filling it in.
     function loadTurnstile() {
       // Another form on the page (e.g. the contact form) may already load it.
@@ -105,6 +119,7 @@
           .then(function () {
             form.hidden = true;
             done.hidden = false;
+            trackSignup(form);
           })
           .catch(function (err) {
             // A short reference (e.g. "brevo 401") helps us find the cause; it contains no secrets.

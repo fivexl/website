@@ -2,12 +2,14 @@
      It posts to the Worker (src/contact.js), which creates or updates the person in Attio.
      Uses the shared form style (components/form.scss).
      Context: dict "page" (the page, for the note title), "heading", "subheading", and optional "card"
-     (true: white card with shadow). */}}
+     (true: white card with shadow) and "location" (form_location in the GA4 event; by default the page's
+     folder name plus "_page", for example contact_page or retainer_page). */}}
 {{ $cfg := site.Params.contact }}
 {{ $sitekey := $cfg.turnstile_sitekey }}
 {{ $id := printf "cf-%s" (.page.File.UniqueID | default "form") }}
+{{ $location := .location | default (printf "%s_page" (replace (.page.File.ContentBaseName | default "page") "-" "_")) }}
 <div class="frm-Wrap{{ if .card }} frm{{ end }}">
-  <form class="frm-Form cf-Form" data-contact-form action="/api/contact" method="post" novalidate>
+  <form class="frm-Form cf-Form" data-contact-form data-form-location="{{ $location }}" action="/api/contact" method="post" novalidate>
     {{ if or .heading .subheading }}
     <div class="frm-Head">
       {{ with .heading }}<h2 class="frm-Heading">{{ . }}</h2>{{ end }}
@@ -57,6 +59,20 @@
       if (busy) { button.dataset.label = button.textContent; button.textContent = 'Sending…'; }
       else if (button.dataset.label) { button.textContent = button.dataset.label; }
     }
+    // GA4 conversion (docs/analytics.md): runs only after the Worker confirms the submission.
+    // It is pushed only when GTM is loaded, which happens only on the production hostnames and
+    // only after the visitor accepted analytics. No form data goes into the event.
+    // form_location comes from data-form-location on the form (contact_page, retainer_page).
+    function trackLead(form) {
+      if (!window.__fivexlGtmLoaded) return;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'generate_lead',
+        form_type: 'contact',
+        form_location: form.getAttribute('data-form-location') || 'page',
+        lead_type: 'consulting_inquiry'
+      });
+    }
     var fallback = 'Something went wrong. Please try again{{ with $cfg.email }}, or email us at {{ . }}{{ end }}.';
 
     // Invisible Turnstile check; its token usually arrives a second or two after the page loads.
@@ -102,6 +118,7 @@
           .then(function () {
             form.hidden = true;
             done.hidden = false;
+            trackLead(form);
           })
           .catch(function (err) {
             // A short reference (e.g. "list 404") helps us find the cause; it contains no secrets.
