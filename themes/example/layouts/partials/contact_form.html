@@ -57,6 +57,18 @@
       if (busy) { button.dataset.label = button.textContent; button.textContent = 'Sending…'; }
       else if (button.dataset.label) { button.textContent = button.dataset.label; }
     }
+    // GA4 conversion (docs/analytics.md): runs only after the Worker confirms the submission.
+    // It is pushed only when GTM is loaded, which happens only on the production hostnames and
+    // only after the visitor accepted analytics. No form data goes into the event.
+    function trackLead() {
+      if (!window.__fivexlGtmLoaded) return;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'generate_lead',
+        form_type: 'contact',
+        lead_type: 'consulting_inquiry'
+      });
+    }
     var fallback = 'Something went wrong. Please try again{{ with $cfg.email }}, or email us at {{ . }}{{ end }}.';
 
     // Invisible Turnstile check; its token usually arrives a second or two after the page loads.
@@ -102,6 +114,7 @@
           .then(function () {
             form.hidden = true;
             done.hidden = false;
+            trackLead();
           })
           .catch(function (err) {
             // A short reference (e.g. "list 404") helps us find the cause; it contains no secrets.

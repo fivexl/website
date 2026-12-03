@@ -53,20 +53,38 @@ In the GTM container (Tag Manager → your container):
    - Trigger: **Initialization - All Pages** (one trigger only; no History Change trigger).
    - Consent settings: **Built-in consent checks** (`analytics_storage`). Under Additional consent checks, choose **Require additional consent for tag to fire** and add `analytics_storage`.
 3. Don't add another GA4 or Google tag for the same ID, and don't add Universal Analytics or other `gtag.js` tags.
-4. Publish the container.
+4. **Contact form conversion** (`generate_lead`, see [Conversions](#conversions)):
+   - Variables → User-Defined → New → **Data Layer Variable**: `form_type` (name `DLV - form_type`) and `lead_type` (name `DLV - lead_type`).
+   - Triggers → New → **Custom Event**, event name `generate_lead`, fires on All Custom Events. Name it `CE - generate_lead`.
+   - Tags → New → **Google Analytics: GA4 Event**: Measurement ID `G-55723FLKQ9`, event name `generate_lead`, event parameters `form_type` = `{{DLV - form_type}}` and `lead_type` = `{{DLV - lead_type}}`. Trigger: `CE - generate_lead`. Consent settings: require additional consent `analytics_storage`, as for the Google tag.
+5. Publish the container.
 
 In GA4 (Admin → Data streams → the web stream for fivexl.io):
 
 - **Enhanced measurement** → Page views → Show advanced settings → turn **off** "Page changes based on browser history events".
 - **Enhanced measurement** → turn **off** "Form interactions" (it isn't needed, and it keeps form activity out of analytics).
 - **Redact data**: turn on email redaction and query-parameter redaction (add parameters such as `email`, `name`).
+- Admin → Events: once `generate_lead` has arrived (it can take up to a day to show), mark it as a **key event**. It is one of Google's recommended events, so it may already be listed.
 - Admin → Data collection and modification → **Data retention**: choose the retention period (for example 14 months). The Privacy Policy refers to "the retention period set in our Google Analytics account".
+
+## Conversions
+
+The contact form (`themes/example/layouts/partials/contact_form.html`, used on `/contact/` and `/retainer/`) pushes one event after a successful submission:
+
+```js
+window.dataLayer.push({ event: 'generate_lead', form_type: 'contact', lead_type: 'consulting_inquiry' });
+```
+
+- It runs only after the Worker (`/api/contact`) answers with `ok: true`, that is after the person was saved in Attio. Button clicks, validation errors, captcha failures and failed requests never push it.
+- It runs once per submission: after success, the form is replaced by the thank-you message, so it can't be sent again without reloading the page.
+- It is pushed only when GTM is loaded (`window.__fivexlGtmLoaded`), so only on the production hostnames and only for visitors who accepted analytics. Without consent nothing is added to the `dataLayer`, so GTM can't send it later when the visitor accepts on the same page.
+- It carries only the two fixed values above: no name, email, project description or page content.
 
 ## Personal data
 
 Nothing on the site sends personal data to Google Analytics:
 
-- The site pushes nothing to the `dataLayer` except the consent commands above. There are no custom events, no user IDs and no form data.
+- The site pushes nothing to the `dataLayer` except the consent commands above and the contact form's `generate_lead` event, which has only fixed values (see [Conversions](#conversions)). There are no user IDs and no form data.
 - All forms (contact, newsletter, webinar, recording, guide download) post to the Worker API or Brevo with `POST`. Names, email addresses and project descriptions never appear in page URLs, page titles or the `dataLayer`.
 - After a webinar registration, the visitor is sent to a thank-you page whose address contains no personal data.
 - Campaign tags (`utm_*`) in page addresses are the only query parameters GA4 sees, and they contain no personal data.
@@ -95,6 +113,11 @@ Cloudflare Workers Builds deploys every push to `main`. If a merge doesn't show 
 5. Cookie settings → Reject: `_ga` cookies are removed, and GTM no longer loads after a reload.
 6. On a host not listed in `hosts`: no banner and no GTM.
 7. In GTM **Preview** mode on fivexl.io: the GA4 tag fires once per page, only after Accept.
+8. Contact form, in GTM **Preview** mode on fivexl.io with analytics accepted:
+   - Submit with an empty field or a wrong email: the browser shows the validation message, and no `generate_lead` appears in Tag Assistant.
+   - Submit a real test request: after the thank-you message, Tag Assistant shows one `generate_lead` event with `form_type: contact` and `lead_type: consulting_inquiry`, and the GA4 Event tag fires once. The person appears in Attio as before.
+   - With analytics rejected: the form still works and the person is saved in Attio, but `window.dataLayer` has no `generate_lead`.
+   - In GA4 → Reports → Realtime, `generate_lead` shows under Event count by Event name.
 
 ## Files
 
@@ -105,6 +128,7 @@ Cloudflare Workers Builds deploys every push to `main`. If a merge doesn't show 
 | `themes/example/layouts/partials/analytics/consent_banner.html` | New: cookie banner and its script |
 | `themes/example/layouts/partials/head.html` | Includes `gtm_head.html` at the top of `<head>` |
 | `themes/example/layouts/_default/baseof.html` | Includes the banner at the end of `<body>` |
+| `themes/example/layouts/partials/contact_form.html` | `generate_lead` event after a successful submission |
 | `layouts/partials/footer.html` | Cookie settings link (desktop and mobile) |
 | `themes/example/assets/sass/consent.scss` | New: banner and footer link styles |
 | `themes/example/assets/sass/main.scss` | Imports `consent.scss` |
