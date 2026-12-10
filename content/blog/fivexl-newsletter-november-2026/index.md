@@ -22,7 +22,7 @@ If your team runs Terraform, early December was a nervous week. HashiCorp spotte
 
 The attack went after what most build pipelines hold: secrets and long-lived keys. Anyone who can run code in a pipeline can usually read them.
 
-Protecting your build is one of the topics in our first free guide, the [FivexL Container Hardening Guide](https://fivexl.io/resources/container-security/container-hardening-guide/). It's 88 pages on how we build and run hardened container images on AWS, including how to keep long-lived keys out of your builds. Our container hardening tool [lprobe](https://github.com/fivexl/lprobe/releases/tag/v0.2.3) also got a security update.
+Protecting your build is one of the topics in our first free guide, the [FivexL Container Hardening Guide](https://fivexl.io/resources/container-security/container-hardening-guide/). It's 88 pages on how we build and run hardened container images on AWS, including how to keep long-lived keys out of your builds.
 
 <!--more-->
 
@@ -60,7 +60,7 @@ Watch it if an AI agent is on your roadmap and you want to find out whether it's
 
 Our team is now Certified in the Claude Partner Network. Our people hold Claude certifications, and we are building from here. Learn more about the program: [claude.com/partners](https://claude.com/partners)
 
-<img src="claude-certified-services-partner.png" alt="Claude Partner Network - Certified Services Partner" style="max-width: 400px;" />
+<img src="claude-certified-services-partner.png" alt="Claude Partner Network - Certified Services Partner" style="max-width: 300px;" />
 
 ### Open-source project updates
 
@@ -85,7 +85,7 @@ We build these tools for client work and keep them open source, so you can use t
 - **[FivexL Newsletter, October 2026](https://fivexl.io/blog/fivexl-newsletter-october-2026/)**  
   Missed last month? Catch up on SSO Elevator 5.0 and requesting AWS access from the command line, the Applied AI conference takeaways, the team's top five articles, and October's DevSecOps Talks and Agentic AI in DevOps episodes.
 
-### Podcast: Agentic AI in DevOps
+## Agentic AI in DevOps
 
 Some of FivexL members are part of [Sirob Technologies](https://www.linkedin.com/company/sirob-technologies/), building [B.O.R.I.S](https://getboris.ai) — an infrastructure context layer. AI agents lose your environment the moment a session ends. B.O.R.I.S keeps the context across AWS, GitHub, and Slack, so every answer starts from how your stack actually works.
 
@@ -109,7 +109,7 @@ Four episodes came out in November and the first days of December.
 
 Want to see what B.O.R.I.S can do? [Join the waiting list](https://www.getboris.ai/#waitlist) to try the free version, or [book a demo](https://www.getboris.ai/book-a-demo/).
 
-### Podcast: DevSecOps Talks
+## DevSecOps Talks
 
 Our co-founder [Andrey Devyatkin](https://fivexl.io/specialist/andrey-devyatkin/) hosts the DevSecOps Talks podcast together with Paulina Dubas and Mattias Hemmingsson. Paulina is an independent Lead DevOps Engineer/Architect who spent the last decade building and shaping cloud platforms. Mattias is a former CISO at a car rental company, a certified pentester, and a cloud engineering enthusiast. Together they use the show to sanity-check new trends, share what actually works in the field, and translate "DevSecOps" from buzzword back into day-to-day practice.
 
@@ -146,8 +146,6 @@ Darragh Grealish, an engineer at Datum, has spent much of the past decade modern
 How do you make everyday chores easier without giving yourself more software to maintain? Andrey and Paulina share personal projects for managing a house, planning runs and keeping in touch with friends, with ideas to borrow for the Christmas break.
 
 [Listen to the full episode](https://devsecops.fm/episodes/120-what-are-you-building-this-christmas-/)
-
-{{< callout_cta heading="Want a second pair of eyes on your container images?" cta_url="/contact" cta_text="Book a consultation" >}}
 
 ---
 
