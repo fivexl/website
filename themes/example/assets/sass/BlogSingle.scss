@@ -72,6 +72,16 @@
     color: $textPrimary;
   }
 
+  // Buttons inside a post look like the site's call-to-action buttons: white text, pill shape.
+  a.ButtonCTA {
+    color: #fff;
+    border-radius: 4rem;
+    padding: 1rem 1.75rem;
+    font-size: 1rem;
+    margin-inline: 1rem; // lines up with the text, which has a 1rem side margin on phones
+    @media (min-width: 768px) { margin-inline: 0; }
+  }
+
   ol, ul {
     display: flex;
     flex-direction: column;
